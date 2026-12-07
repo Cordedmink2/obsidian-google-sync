@@ -194,3 +194,7 @@ Guide: [headless sync](https://github.com/Cordedmink2/obsidian-google-sync/blob/
 - [Contributing](https://github.com/Cordedmink2/obsidian-google-sync/blob/main/CONTRIBUTING.md)
 
 The Obsidian plugin runtime is the published `main.js` bundle. The `headless/` TypeScript files are Node-only tooling and are not loaded by Obsidian.
+
+### Google Tasks scheduled time
+
+To read the exact time for an imported task without sending changes to Google, see [Import a Google task’s scheduled time](docs/google-task-schedule.md).

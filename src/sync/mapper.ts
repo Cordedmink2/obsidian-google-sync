@@ -1,3 +1,4 @@
+import { removeStaleTaskSchedule } from "./task-schedule";
 import {
     EventAttendee,
     EventFrontmatter,
@@ -251,7 +252,9 @@ export function mergeManagedFrontmatter(
         if (!managed.includes(k)) preserved[k] = v;
     }
     const merged = { ...incoming, ...preserved };
-    return kind === "task" ? withDueRefinement(existing.due, merged) : merged;
+    return kind === "task"
+        ? removeStaleTaskSchedule(existing, withDueRefinement(existing.due, merged))
+        : merged;
 }
 
 /**

@@ -27,6 +27,8 @@ Obsidian stores plugin settings and OAuth tokens in your vault-local plugin data
 
 - `.obsidian/plugins/google-sync/data.json`
 
+The optional scheduled-time command accepts a separate short-lived token, uses it only for the requested Google Tasks MCP read, and does not save it.
+
 Treat your vault as sensitive local data and protect it appropriately.
 
 ## Data sharing

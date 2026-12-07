@@ -34,6 +34,16 @@ export function registerCommands(plugin: GoogleSyncPlugin): void {
         callback: () => void plugin.importFromGoogle(),
     });
     plugin.addCommand({
+        id: "import-google-task-schedule",
+        name: "Import scheduled time for current Google task",
+        checkCallback: (checking) => {
+            const file = plugin.app.workspace.getActiveFile();
+            if (!file || !plugin.canImportTaskSchedule(file)) return false;
+            if (!checking) void plugin.openTaskSchedule(file);
+            return true;
+        },
+    });
+    plugin.addCommand({
         id: "run-lifecycle",
         name: "Run lifecycle scan",
         callback: () => void plugin.runLifecycle(true),
