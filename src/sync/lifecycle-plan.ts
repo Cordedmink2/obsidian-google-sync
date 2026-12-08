@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import { NoteKind } from "../types";
 import { isPast } from "./dates";
+import { currentTaskDue } from "./task-schedule";
 
 /** Pure lifecycle planning — no `obsidian` import, so it's unit-testable under Node. */
 
@@ -27,6 +28,7 @@ export interface LifecycleConfig {
     autoArchiveDaysPast: number;
     autoCloseTasksOnArchive: boolean;
     defaultTimezone: string;
+    taskListId?: string;
 }
 
 function dest(folder: string, sub: string, basename: string): string {
@@ -86,6 +88,7 @@ export function planLifecycle(
             });
         } else {
             const completed = note.fm.completed === true || note.fm.status === "completed";
+            const due = currentTaskDue(note.fm, cfg.taskListId);
             if (completed) {
                 actions.push({
                     path: note.path,
@@ -93,10 +96,7 @@ export function planLifecycle(
                     newPath: dest(cfg.tasksFolder, "completed", note.basename),
                     closeTasks: [],
                 });
-            } else if (
-                typeof note.fm.due === "string" &&
-                isPast(note.fm.due, cfg.defaultTimezone, now)
-            ) {
+            } else if (due && isPast(due, cfg.defaultTimezone, now)) {
                 actions.push({
                     path: note.path,
                     type: "overdue",

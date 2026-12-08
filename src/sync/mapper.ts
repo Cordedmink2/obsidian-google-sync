@@ -245,6 +245,7 @@ export function mergeManagedFrontmatter(
     existing: Record<string, unknown>,
     incoming: Record<string, unknown>,
     kind: "event" | "task",
+    defaultTaskList = "",
 ): Record<string, unknown> {
     const managed: readonly string[] = kind === "event" ? EVENT_MANAGED_KEYS : TASK_MANAGED_KEYS;
     const preserved: Record<string, unknown> = {};
@@ -253,7 +254,11 @@ export function mergeManagedFrontmatter(
     }
     const merged = { ...incoming, ...preserved };
     return kind === "task"
-        ? removeStaleTaskSchedule(existing, withDueRefinement(existing.due, merged))
+        ? removeStaleTaskSchedule(
+              existing,
+              withDueRefinement(existing.due, merged),
+              defaultTaskList,
+          )
         : merged;
 }
 

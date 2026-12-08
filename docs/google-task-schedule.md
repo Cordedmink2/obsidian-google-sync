@@ -11,9 +11,13 @@ Enable Google Tasks MCP and obtain a short-lived access token for the same Googl
 1. Open a task note already imported from Google.
 2. Run **Import scheduled time for current Google task**.
 3. Paste the read-only token and select **Read schedule**. Choose the corresponding Google task from that day. If you already know the MCP task ID, enter it to fetch that item directly. The note’s REST `googleId` does not work here.
-4. Check the title, date and time in the preview, then select **Apply to this note**. Do not apply if you cannot distinguish the right task. A mismatched date is rejected; re-import from Google first if the date moved.
+4. Check the title, date and time in the preview, then select **Apply to this note**. Do not apply if you cannot distinguish the right task. A different or missing date on a dated note is rejected. Re-import from Google first if the date moved.
 
-The command refines a date-only `due` with Google’s local time of day and records the source time zone and separate deadline in `googleTaskSchedule`. It leaves an independently entered `due` time intact. If Google no longer supplies a time, running the command again removes only the previously imported time. If a later ordinary import moves the task to another day, it discards the old Google-sourced time rather than carrying it forward. The command saves the selection as a separate `googleTaskMcpId` note property, so you can refresh it without choosing again. Clear the ID in the command to select another task. Google’s MCP IDs are not interchangeable with REST task and list IDs; the plugin never guesses a match.
+The command refines a date-only `due` using Google’s time zone and stores the UTC offset for that day. The due time represents the same instant even if your vault uses a different time zone. If Google gives no time zone, or the time falls in a skipped or repeated daylight-saving hour, the command saves the details without setting a due time. It leaves a time you entered yourself intact.
+
+Google’s time zone and separate deadline are recorded in `googleTaskSchedule`. If Google removes the time but keeps the same date, refreshing removes only the previously imported time. An ordinary import does not carry a Google-sourced time onto a new day.
+
+After you confirm a match, the command records the MCP ID together with the note’s REST task and list IDs in `googleTaskMcpLink`. It only suggests a saved MCP ID while the note points to that same task and list. If either ID changes, choose the matching task again. A bare `googleTaskMcpId` from an earlier build also requires reselection. To choose another task manually, clear the ID in the command before reading. MCP IDs and REST IDs are not interchangeable.
 
 ## Check with a disposable task
 

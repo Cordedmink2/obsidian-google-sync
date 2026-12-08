@@ -260,6 +260,7 @@ export class GoogleImporter {
                     await this.port.readFrontmatter(existing),
                     fm,
                     "task",
+                    this.settings().taskListId,
                 );
                 await this.port.writeFrontmatter(existing, merged);
                 this.onTouch(existing);

@@ -1,6 +1,7 @@
 import { App, Modal, Notice, Setting, TFile } from "obsidian";
 import { HttpFn } from "./google/http";
 import { fetchTaskSchedule, listSchedulesForDay, RemoteTaskSchedule } from "./google/task-schedule";
+import { remoteScheduledDue } from "./sync/task-schedule";
 
 export class TaskScheduleModal extends Modal {
     private request = 0;
@@ -9,7 +10,7 @@ export class TaskScheduleModal extends Modal {
         app: App,
         private readonly file: TFile,
         private readonly http: HttpFn,
-        private readonly day: string,
+        private readonly day: string | undefined,
         private readonly linkedId: string,
         private readonly apply: (schedule: RemoteTaskSchedule) => Promise<void>,
     ) {
@@ -59,7 +60,7 @@ export class TaskScheduleModal extends Modal {
                         : undefined;
                     const schedules = direct
                         ? [direct]
-                        : await listSchedulesForDay(this.http, accessToken, this.day);
+                        : await listSchedulesForDay(this.http, accessToken, this.day ?? "");
                     if (this.request !== request) return;
                     if (!schedules.length) {
                         preview.createEl("p", { text: "No tasks found on this date." });
@@ -127,6 +128,17 @@ export class TaskScheduleModal extends Modal {
         });
         if (schedule.deadlineDate)
             preview.createEl("p", { text: `Deadline: ${schedule.deadlineDate}` });
+        if (schedule.scheduledDate !== this.day) {
+            preview.createEl("p", {
+                text: "The scheduled date differs from this note. Select another task or re-import the note from Google.",
+            });
+            return;
+        }
+        if (schedule.scheduledTime && !remoteScheduledDue(schedule)) {
+            preview.createEl("p", {
+                text: "Google’s time will be saved as a detail only. It cannot be tied to one instant.",
+            });
+        }
         new Setting(preview).addButton((save) =>
             save
                 .setButtonText("Apply to this note")

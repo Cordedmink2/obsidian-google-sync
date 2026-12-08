@@ -12,7 +12,7 @@ import { SyncSuppressor } from "./sync/suppression";
 import { BaselineStore, GoogleBody } from "./sync/baseline";
 import { registerCommands } from "./commands";
 import { TaskScheduleModal } from "./task-schedule-modal";
-import { withRemoteTaskSchedule } from "./sync/task-schedule";
+import { linkedTaskMcpId, taskScheduleDay, withRemoteTaskSchedule } from "./sync/task-schedule";
 import { ObsidianVaultPort } from "./vault/obsidian-port";
 import { friendlyAuthError } from "./google/auth-errors";
 import { checkCredentialFields, checkBridgeResponse, formatCheck } from "./setup-checks";
@@ -390,24 +390,37 @@ export default class GoogleSyncPlugin extends Plugin {
                 new Notice("Open a task note already imported from Google.");
                 return;
             }
-            const day = typeof original.due === "string" ? original.due.slice(0, 10) : "";
-            const linkedId = typeof original.googleTaskMcpId === "string" ? original.googleTaskMcpId : "";
+            const defaultList = this.settings.taskListId;
+            const day = taskScheduleDay(original.due);
+            const linkedId = linkedTaskMcpId(original, defaultList) ?? "";
             new TaskScheduleModal(this.app, file, this.http, day, linkedId, async (schedule) => {
                 if (file.path !== path || !this.canImportTaskSchedule(file)) {
                     throw new Error("The note moved. Reopen it before importing its schedule.");
                 }
-                await this.app.fileManager.processFrontMatter(file, (current: Record<string, unknown>) => {
-                    if (current.googleId !== original.googleId || current.tasklist !== original.tasklist
-                        || current.due !== original.due || current.title !== original.title
-                        || current.googleTaskMcpId !== original.googleTaskMcpId
-                        || JSON.stringify(current.googleTaskSchedule) !== JSON.stringify(original.googleTaskSchedule)) {
-                        throw new Error("The note changed. Reopen the command before applying.");
-                    }
-                    const next = withRemoteTaskSchedule(current, schedule);
-                    this.suppressor.suppress(path, Date.now());
-                    if (!("googleTaskSchedule" in next)) delete current.googleTaskSchedule;
-                    Object.assign(current, next);
-                });
+                await this.app.fileManager.processFrontMatter(
+                    file,
+                    (current: Record<string, unknown>) => {
+                        if (
+                            current.googleId !== original.googleId ||
+                            current.tasklist !== original.tasklist ||
+                            (!current.tasklist && this.settings.taskListId !== defaultList) ||
+                            current.due !== original.due ||
+                            current.title !== original.title ||
+                            current.googleTaskMcpId !== original.googleTaskMcpId ||
+                            JSON.stringify(current.googleTaskMcpLink) !==
+                                JSON.stringify(original.googleTaskMcpLink) ||
+                            JSON.stringify(current.googleTaskSchedule) !==
+                                JSON.stringify(original.googleTaskSchedule)
+                        ) {
+                            throw new Error("The note changed. Reopen the command before applying.");
+                        }
+                        const next = withRemoteTaskSchedule(current, schedule, defaultList);
+                        this.suppressor.suppress(path, Date.now());
+                        if (!("googleTaskSchedule" in next)) delete current.googleTaskSchedule;
+                        delete current.googleTaskMcpId;
+                        Object.assign(current, next);
+                    },
+                );
             }).open();
         } catch {
             new Notice("Could not open this Google task note.");
