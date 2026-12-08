@@ -235,10 +235,16 @@ export class GoogleImporter {
 
     private async taskListIds(): Promise<string[]> {
         const s = this.settings();
-        if (s.importOnlyDefaultTaskList) return [s.taskListId];
+        if (s.importOnlyDefaultTaskList) {
+            if (s.taskListId !== "@default") return [s.taskListId];
+            const list = await this.tasks.getTaskList("@default");
+            return [list.id || "@default"];
+        }
         const lists = await this.tasks.listTaskLists();
         const ids = lists.map((l) => l.id).filter((id): id is string => !!id);
-        if (s.taskListId && !ids.includes(s.taskListId)) ids.unshift(s.taskListId);
+        // The all-lists response already includes the default under its real ID.
+        // Visiting it again by alias temporarily changes saved schedule identities.
+        if (s.taskListId && (s.taskListId !== "@default" || !ids.length)) ids.unshift(s.taskListId);
         return Array.from(new Set(ids));
     }
 

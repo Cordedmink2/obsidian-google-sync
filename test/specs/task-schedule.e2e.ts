@@ -4,9 +4,11 @@ import { describe, it } from "mocha";
 
 describe("import a task’s schedule from the command palette", () => {
     it("updates the existing note only after selecting the Google task", async () => {
-        const path = "tasks/scheduled-task-mcp.md";
+        const path = "tasks/overdue/scheduled-task-mcp.md";
         await browser.executeObsidian(async ({ app }, path) => {
             if (!app.vault.getAbstractFileByPath("tasks")) await app.vault.createFolder("tasks");
+            if (!app.vault.getAbstractFileByPath("tasks/overdue"))
+                await app.vault.createFolder("tasks/overdue");
             Object.assign(window, {
                 __gsyncHttp: async () => ({
                     status: 200,
@@ -51,7 +53,19 @@ describe("import a task’s schedule from the command palette", () => {
         const select = browser.$(".modal select");
         await select.waitForExist();
         await select.selectByIndex(1);
-        await browser.$(".modal button=Apply to this note").click();
+        const apply = browser.$(".modal button=Apply to this note");
+        await apply.waitForExist();
+
+        const idInput = browser.$(".modal input:not([type=password])");
+        await idInput.setValue("different-id");
+        await apply.waitForExist({ reverse: true });
+
+        await idInput.setValue(" ");
+        await token.setValue("not-a-real-token");
+        await browser.$(".modal button=Read schedule").click();
+        await select.waitForExist();
+        await select.selectByIndex(1);
+        await apply.click();
 
         const result = await browser.executeObsidian(async ({ app, obsidian }, path) => {
             const file = app.vault.getAbstractFileByPath(path);

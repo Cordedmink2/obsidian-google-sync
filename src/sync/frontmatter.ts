@@ -33,6 +33,19 @@ export function isManagedSubpath(path: string, eventsFolder: string, tasksFolder
     return false;
 }
 
+/** Allow a local schedule correction even if the date-only note was moved at midnight. */
+export function canReadTaskScheduleAtPath(
+    path: string,
+    eventsFolder: string,
+    tasksFolder: string,
+): boolean {
+    if (detectKind(path, eventsFolder, tasksFolder) !== "task") return false;
+    return (
+        !isManagedSubpath(path, eventsFolder, tasksFolder) ||
+        trimSlashes(path).startsWith(`${trimSlashes(tasksFolder)}/overdue/`)
+    );
+}
+
 export interface ValidationResult<T> {
     ok: boolean;
     value?: T;

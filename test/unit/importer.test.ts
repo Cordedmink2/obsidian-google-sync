@@ -6,7 +6,8 @@ import { GoogleTasksClient } from "../../src/google/tasks";
 import { DEFAULT_SETTINGS, GoogleSyncSettings } from "../../src/settings-data";
 import { MemoryVault } from "./helpers/memoryVault";
 import { HttpFn, HttpRequest } from "../../src/google/http";
-import { noWaitRetry, token } from "./helpers/fakeHttp";
+import { withRemoteTaskSchedule } from "../../src/sync/task-schedule";
+import { jsonResp, noWaitRetry, token } from "./helpers/fakeHttp";
 
 /** Routes Google API GETs to canned list payloads, independent of call order. */
 function googleStub(events: unknown[], tasks: unknown[]): HttpFn {
@@ -125,6 +126,61 @@ describe("GoogleImporter (port-based)", () => {
         await importer.importAll();
 
         expect(vault.fm("events/dentist-ev1-2.md")?.googleId).to.equal("ev1");
+    });
+
+    it("keeps imported time when refreshing all lists with the default alias configured", async () => {
+        const vault = new MemoryVault();
+        const requests: string[] = [];
+        const task = { id: "t1", title: "Scheduled task", due: "2027-05-01T00:00:00.000Z" };
+        const http: HttpFn = async (req) => {
+            requests.push(req.url);
+            const path = new URL(req.url).pathname;
+            if (path.endsWith("/users/@me/lists/%40default"))
+                return jsonResp(200, { id: "actual-default" });
+            if (path.endsWith("/users/@me/lists"))
+                return jsonResp(200, {
+                    items: [{ id: "actual-default" }, { id: "secondary" }],
+                });
+            if (
+                path.includes("/lists/actual-default/tasks") ||
+                path.includes("/lists/%40default/tasks")
+            ) {
+                return jsonResp(200, { items: [task] });
+            }
+            return jsonResp(200, { items: [] });
+        };
+        const settings = {
+            ...DEFAULT_SETTINGS,
+            taskListId: "@default",
+            importOnlyDefaultTaskList: false,
+        };
+        const importer = new GoogleImporter(
+            vault,
+            new GoogleCalendarClient(http, token, noWaitRetry),
+            new GoogleTasksClient(http, token, noWaitRetry),
+            () => settings,
+        );
+        await importer.importAll();
+        const path = "tasks/scheduled-task-t1.md";
+        const updated = withRemoteTaskSchedule(await vault.readFrontmatter(path), {
+            id: "mcp-t1",
+            title: task.title,
+            scheduledDate: "2027-05-01",
+            scheduledTime: "09:30:00",
+            timeZone: "Pacific/Auckland",
+        });
+        await vault.writeFrontmatter(path, updated);
+        const counts = await importer.importAll();
+        expect(counts.tasks).to.equal(1);
+        expect(requests.some((url) => url.includes("/lists/%40default/tasks"))).to.equal(false);
+        expect((await vault.readFrontmatter(path)).due).to.equal("2027-05-01T09:30:00+12:00");
+        expect(vault.fm(path)?.googleTaskMcpLink).to.deep.equal(updated.googleTaskMcpLink);
+
+        settings.importOnlyDefaultTaskList = true;
+        await importer.importAll();
+        expect(vault.fm(path)?.due).to.equal("2027-05-01T09:30:00+12:00");
+        expect(vault.fm(path)?.googleTaskMcpLink).to.deep.equal(updated.googleTaskMcpLink);
+        expect(requests.some((url) => url.endsWith("/users/@me/lists/%40default"))).to.equal(true);
     });
 
     it("links imported subtasks to their parent note via wikilink", async () => {

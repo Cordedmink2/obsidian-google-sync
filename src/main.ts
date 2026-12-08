@@ -14,6 +14,7 @@ import { registerCommands } from "./commands";
 import { TaskScheduleModal } from "./task-schedule-modal";
 import { linkedTaskMcpId, taskScheduleDay, withRemoteTaskSchedule } from "./sync/task-schedule";
 import { ObsidianVaultPort } from "./vault/obsidian-port";
+import { canReadTaskScheduleAtPath } from "./sync/frontmatter";
 import { friendlyAuthError } from "./google/auth-errors";
 import { checkCredentialFields, checkBridgeResponse, formatCheck } from "./setup-checks";
 
@@ -379,7 +380,8 @@ export default class GoogleSyncPlugin extends Plugin {
     }
 
     canImportTaskSchedule(file: TFile): boolean {
-        return this.router.syncKind(file.path) === "task";
+        const { eventsFolder, tasksFolder } = this.settings;
+        return canReadTaskScheduleAtPath(file.path, eventsFolder, tasksFolder);
     }
 
     async openTaskSchedule(file: TFile): Promise<void> {

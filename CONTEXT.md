@@ -34,29 +34,32 @@ _Avoid_: dangling note, stale note, deleted note
 
 ### Google's two notions of "when"
 
-Google Tasks distinguishes two time-related fields that the word "due" is routinely used
-for. They are different concepts and only one of them is reachable by software.
+Google Tasks distinguishes a scheduled start from a deadline. Regular sync uses the
+[Tasks REST API](https://developers.google.com/workspace/tasks/reference/rest/v1/tasks).
+The optional schedule command reads extended data through the
+[Tasks MCP API](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/get_task).
 
 **Deadline**:
-The day a task is expected to be completed. Date-only: it has no time of day, by design
-and at every layer. This is the only one of the two that any Google API exposes, where it
-is named `due`.
+The day a task is expected to be completed. Date-only. The optional read-only command
+records it separately as `googleTaskSchedule.deadlineDate`.
 _Avoid_: due date, due time, due
 
-**Start date and time**:
-A separate Google Tasks field holding a genuine time of day, which Google Calendar
-renders as a block of reserved time. Visible to a person in the Google interface and
-readable by no Google API.
-_Avoid_: due time, scheduled time, start time
+**Scheduled start**:
+The day and optional time when a task is planned. The REST API exposes only the day
+as `due`. Tasks MCP exposes the day, time, and source time zone separately.
+_Avoid_: deadline
 
 **`due` (frontmatter property)**:
-A task note's Deadline. Named `due` because that is the Tasks API's name for the same
-field; it mirrors Deadline and never Start date and time. A time of day appearing here did
-not come from Google and cannot be sent to it.
-_Avoid_: deadline, dueDate, due date
+The scheduled day from REST, optionally refined with a time of day in the vault.
+Only the calendar day is sent back to REST. The Google deadline does not replace it.
 
 **Refinement**:
-Precision a note carries that Google has no field to hold — presently a time of day on
-`due`. The vault's alone: Google can neither supply nor contradict it, so it is the one
-thing a managed property keeps from the vault rather than taking from Google.
-_Avoid_: local override, extra precision, vault value
+A time of day on `due`. A time entered in the vault survives ordinary imports,
+including a change to the scheduled day. A time read from Tasks MCP is tied to the
+confirmed task, list, and day, and cleared rather than carried forward if they change.
+An independent time entered in the vault takes precedence.
+
+**Schedule link**:
+The manually confirmed association between a Google Tasks MCP ID and the note’s REST
+task and list IDs, stored as `googleTaskMcpLink`. They come from different APIs and
+must not be treated as interchangeable.

@@ -24,3 +24,12 @@ A task is overdue from its stated time rather than from local midnight, but only
 notes that carry a time; a date-only `due` behaves exactly as before. Nothing reaches
 Google differently — the outbound value was already date-only — so there is no change to
 what is pushed, and no effect on change detection.
+
+## Update: the optional scheduled-time reader
+
+The original decision remains in effect for ordinary REST sync. Google's REST
+documentation now calls `due` the scheduled day rather than the deadline. Tasks MCP
+exposes the scheduled time separately, so the optional [schedule command](../google-task-schedule.md)
+can add an imported refinement without changing the outbound REST payload.
+The plugin keeps the Google deadline separate and does not carry a Google-sourced
+time onto a different day.

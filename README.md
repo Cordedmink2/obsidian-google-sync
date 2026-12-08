@@ -136,7 +136,9 @@ Local note body stays in Obsidian.
 
 The body of a task note is not synced. The `notes` frontmatter field maps to Google Tasks details.
 
-You can add a time to a task's `due` (`due: 2026-06-01T14:00`) and it will stay in your vault, including a task counting as overdue from that time rather than from midnight. Google Tasks cannot store it: its due date is a date only, so the time never reaches Google and an import can never bring one back. If Google moves the date, your time moves with it.
+You can add a time to a task's `due` (`due: 2026-06-01T14:00`) so it counts as overdue from that time instead of midnight. Regular sync uses the Google Tasks REST API, which can only sync the scheduled day. If Google moves that day, a time you entered in the vault moves with it.
+
+To read a task’s scheduled time from Google without changing anything there, use [Import scheduled time for current Google task](docs/google-task-schedule.md).
 
 ## Templater workflow
 
@@ -194,7 +196,3 @@ Guide: [headless sync](https://github.com/Cordedmink2/obsidian-google-sync/blob/
 - [Contributing](https://github.com/Cordedmink2/obsidian-google-sync/blob/main/CONTRIBUTING.md)
 
 The Obsidian plugin runtime is the published `main.js` bundle. The `headless/` TypeScript files are Node-only tooling and are not loaded by Obsidian.
-
-### Google Tasks scheduled time
-
-To read the exact time for an imported task without sending changes to Google, see [Import a Google task’s scheduled time](docs/google-task-schedule.md).

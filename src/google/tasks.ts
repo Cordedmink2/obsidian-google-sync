@@ -26,6 +26,13 @@ export class GoogleTasksClient {
         return apiCall(this.http, this.getToken, this.retry, c);
     }
 
+    async getTaskList(taskListId: string): Promise<TaskListEntry> {
+        return (await this.call({
+            method: "GET",
+            url: `${BASE}/users/@me/lists/${enc(taskListId)}`,
+        })) as TaskListEntry;
+    }
+
     async listTaskLists(): Promise<TaskListEntry[]> {
         const items: TaskListEntry[] = [];
         let pageToken: string | undefined;

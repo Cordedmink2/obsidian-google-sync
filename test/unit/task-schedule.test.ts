@@ -5,6 +5,7 @@ import { fetchTaskSchedule, listSchedulesForDay } from "../../src/google/task-sc
 import { mergeManagedFrontmatter, taskToGoogle } from "../../src/sync/mapper";
 import { linkedTaskMcpId, withRemoteTaskSchedule } from "../../src/sync/task-schedule";
 import { planLifecycle } from "../../src/sync/lifecycle-plan";
+import { canReadTaskScheduleAtPath, isManagedSubpath } from "../../src/sync/frontmatter";
 
 const day = "2026-12-07";
 const due = `${day}T09:35:00+13:00`;
@@ -289,5 +290,18 @@ describe("Apply Google task schedule to an existing note", () => {
             "task",
         );
         assert.equal(manual.due, "2026-12-08T11:00:00");
+    });
+});
+
+describe("Schedule command scope", () => {
+    it("permits eligible overdue notes without changing automatic sync exclusions", () => {
+        const events = "events";
+        const tasks = "my/tasks/";
+        assert.ok(canReadTaskScheduleAtPath("my/tasks/active.md", events, tasks));
+        assert.ok(canReadTaskScheduleAtPath("my/tasks/overdue/task.md", events, tasks));
+        assert.ok(isManagedSubpath("my/tasks/overdue/task.md", events, tasks));
+        assert.ok(!canReadTaskScheduleAtPath("my/tasks/completed/task.md", events, tasks));
+        assert.ok(!canReadTaskScheduleAtPath("my/tasks/orphaned/task.md", events, tasks));
+        assert.ok(!canReadTaskScheduleAtPath("events/task.md", events, tasks));
     });
 });

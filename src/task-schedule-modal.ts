@@ -27,12 +27,17 @@ export class TaskScheduleModal extends Modal {
         let mcpId = this.linkedId;
         let accessToken = "";
         let tokenEl: HTMLInputElement | undefined;
+        const preview = contentEl.createDiv();
         const taskInput = new Setting(contentEl)
             .setName("Task identifier")
             .setDesc("Optional. Leave blank to show tasks scheduled on this note’s date.")
             .addText((field) =>
                 field.setValue(mcpId).onChange((value) => {
-                    mcpId = value.trim();
+                    const next = value.trim();
+                    if (next === mcpId) return;
+                    mcpId = next;
+                    this.request++;
+                    preview.empty();
                 }),
             );
         const tokenInput = new Setting(contentEl)
@@ -46,7 +51,6 @@ export class TaskScheduleModal extends Modal {
                     accessToken = value.trim();
                 });
             });
-        const preview = contentEl.createDiv();
         new Setting(contentEl).addButton((button) =>
             button.setButtonText("Read schedule").onClick(async () => {
                 const request = ++this.request;
@@ -113,6 +117,7 @@ export class TaskScheduleModal extends Modal {
                 }
             }),
         );
+        contentEl.appendChild(preview);
     }
 
     private showSchedule(
