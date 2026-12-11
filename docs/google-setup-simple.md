@@ -76,6 +76,8 @@ This is the weirdest part, but it is just a tiny web page that sends the Google 
 9. Wait about a minute for it to finish.
 10. Go back to **Settings → Pages** and copy the website URL.
 
+**If you only see a “Custom domain” box:** leave it blank; a custom domain is not needed. Open **Settings → Pages for your forked repository**, not your GitHub account settings, and find **Build and deployment**. If that section is missing, confirm you are in your fork and that GitHub Pages is available for it.
+
 It should look like:
 
 ```text
