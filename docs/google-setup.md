@@ -116,6 +116,8 @@ GitHub calls your own copy of a project a “fork”. In this step, you make you
 4. Go to the **Actions** tab, find **Deploy OAuth bridge to Pages**, and click **Run workflow** (on the `main` branch).
 5. Wait for it to finish (about a minute), then reopen **Settings → Pages** — your live address is shown there.
 
+**If the page only shows a “Custom domain” box:** leave it blank — you do not need a custom domain. Make sure you opened **Settings → Pages for your forked repository** (not your GitHub account settings), then look for **Build and deployment**. If that section is missing, confirm you are in your fork and that GitHub Pages is available for it.
+
 It will look like this — **copy it exactly, including the trailing slash**:
 
 ```text
