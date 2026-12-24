@@ -77,7 +77,7 @@ These settings only affect imports from Google.
 Search for these commands in Obsidian's command palette:
 
 - **Connect to Google**
-  <- **Disconnect from Google**
+- **Disconnect from Google**
 - **Push updates to Google**
 - **Push pending updates (confirmed)**
 - **Preview pending Google updates (dry run)**
