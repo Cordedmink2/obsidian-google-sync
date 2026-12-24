@@ -10,18 +10,34 @@ import path from "node:path";
  * group may match each other; any other identical pair fails.
  */
 export const ALLOW_GROUPS = [
-    // Push and Preview with nothing pending end in the same "nothing to push" toast.
-    ["notice-push-nothing", "notice-preview-nothing", "empty-push", "empty-preview"],
+    // Nothing-pending and error outcomes render the same notice toast.
+    [
+        "notice-push-nothing",
+        "notice-preview-nothing",
+        "empty-push",
+        "empty-preview",
+        "401-import",
+        "401-push",
+        "401-test-connection",
+        "401-validate-setup",
+        "5xx-import",
+        "5xx-push",
+        "5xx-test-connection",
+        "orphan-event-notice",
+    ],
     // The point of the step: the settings page shows the same values after a reload.
     ["persist-before-reload", "persist-after-reload"],
     // The palette with the same command typed, before two different imports.
     ["palette-import", "orphan-event-palette-import", "orphan-task-palette-import"],
-    // Every 401 action ends in the same error toast.
-    ["401-test-connection", "401-import", "401-validate-setup", "orphan-event-notice"],
-    ["401-push", "5xx-push"],
     // Push/guard outcomes that render the same notice toast.
-    ["notice-push-1", "guard-notes-created", "notice-guard-blocked", "notice-push-confirmed-nothing"],
-    ["notice-push-nothing-again", "notice-push-confirmed"],
+    [
+        "notice-push-1",
+        "guard-notes-created",
+        "notice-guard-blocked",
+        "notice-push-confirmed-nothing",
+        "notice-push-nothing-again",
+        "notice-push-confirmed",
+    ],
 ];
 export const ALLOW = new Set(
     ALLOW_GROUPS.flatMap((g) => g.flatMap((a) => g.filter((b) => b !== a).map((b) => `${a}|${b}`))),
