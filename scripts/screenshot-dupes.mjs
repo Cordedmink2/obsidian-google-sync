@@ -16,6 +16,12 @@ export const ALLOW_GROUPS = [
     ["persist-before-reload", "persist-after-reload"],
     // The palette with the same command typed, before two different imports.
     ["palette-import", "orphan-event-palette-import", "orphan-task-palette-import"],
+    // Every 401 action ends in the same error toast.
+    ["401-test-connection", "401-import", "401-validate-setup", "orphan-event-notice"],
+    ["401-push", "5xx-push"],
+    // Push/guard outcomes that render the same notice toast.
+    ["notice-push-1", "guard-notes-created", "notice-guard-blocked", "notice-push-confirmed-nothing"],
+    ["notice-push-nothing-again", "notice-push-confirmed"],
 ];
 export const ALLOW = new Set(
     ALLOW_GROUPS.flatMap((g) => g.flatMap((a) => g.filter((b) => b !== a).map((b) => `${a}|${b}`))),
