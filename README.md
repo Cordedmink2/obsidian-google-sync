@@ -1,5 +1,3 @@
-
-
 # Google Calendar and Tasks Sync
 
 Sync Google Calendar events and Google Tasks into an Obsidian vault, then push edits back to existing Google items.
